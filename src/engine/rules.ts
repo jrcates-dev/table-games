@@ -98,10 +98,10 @@ export const ARIA_SIX_FIVE: RuleSet = {
  * raising a bet makes sense.
  */
 export const RULE_PRESETS: Record<string, { name: string; rules: RuleSet; houseEdge: number }> = {
-  ariaSalon: { name: 'Aria High Limit · 6 Deck · S17 · 3:2', rules: ARIA_SALON, houseEdge: 0.0027 },
-  ariaMainFloor: { name: 'Aria Main Floor · 6 Deck · H17 · 3:2', rules: ARIA_MAIN_FLOOR, houseEdge: 0.0047 },
-  ariaDoubleDeck: { name: 'Aria Double Deck · S17 · 3:2', rules: ARIA_DOUBLE_DECK, houseEdge: 0.0019 },
-  ariaSixFive: { name: 'Aria Low Limit · 6 Deck · H17 · 6:5', rules: ARIA_SIX_FIVE, houseEdge: 0.0198 },
+  ariaSalon: { name: 'Casino High Limit · 6 Deck · S17 · 3:2', rules: ARIA_SALON, houseEdge: 0.0027 },
+  ariaMainFloor: { name: 'Casino Main Floor · 6 Deck · H17 · 3:2', rules: ARIA_MAIN_FLOOR, houseEdge: 0.0047 },
+  ariaDoubleDeck: { name: 'Casino Double Deck · S17 · 3:2', rules: ARIA_DOUBLE_DECK, houseEdge: 0.0019 },
+  ariaSixFive: { name: 'Casino Low Limit · 6 Deck · H17 · 6:5', rules: ARIA_SIX_FIVE, houseEdge: 0.0198 },
   vegasStrip: { name: 'Classic Strip · 6 Deck · S17 · No Surrender', rules: VEGAS_STRIP, houseEdge: 0.0041 },
   downtownH17: { name: 'Downtown · 6 Deck · H17 · Surrender', rules: DOWNTOWN_H17, houseEdge: 0.0053 },
   singleDeck: { name: 'Single Deck · Classic', rules: SINGLE_DECK, houseEdge: 0.0026 },

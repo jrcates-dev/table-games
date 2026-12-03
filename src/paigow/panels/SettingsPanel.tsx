@@ -19,7 +19,7 @@ export function PaiGowSettingsPanel() {
   return (
     <div className="settings">
       <Section title="The table">
-        <Field label="Commission" hint="Aria's tables take 5% of a win. A commission-free table pays even money instead, but pushes any win over a dealer's queen-high pai gow. Changes between hands.">
+        <Field label="Commission" hint="The casino's tables take 5% of a win. A commission-free table pays even money instead, but pushes any win over a dealer's queen-high pai gow. Changes between hands.">
           <Segmented
             value={rules.commissionFree ? 'free' : 'five'}
             onChange={(next) => update({ commissionFree: next === 'free' })}
