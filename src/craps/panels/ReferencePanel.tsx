@@ -29,7 +29,7 @@ const GROUPS: Array<{ title: string; note: string; rows: Row[] }> = [
   },
   {
     title: 'Odds',
-    note: 'Taken behind a bet you already have and paid at true odds — the only wager in the building with no house edge. Aria allows 3-4-5x, enough to drag a pass line bet from 1.41% down to about 0.37%.',
+    note: 'Taken behind a bet you already have and paid at true odds — the only wager in the building with no house edge. The casino allows 3-4-5x, enough to drag a pass line bet from 1.41% down to about 0.37%.',
     rows: [
       { kind: 'passOdds', number: 6, label: 'Odds on the 6 or 8' },
       { kind: 'passOdds', number: 5, label: 'Odds on the 5 or 9' },
@@ -55,7 +55,7 @@ const GROUPS: Array<{ title: string; note: string; rows: Row[] }> = [
   },
   {
     title: 'The field',
-    note: 'Seven numbers out of eleven — which looks generous until you notice the four it misses are the four that come up most. Aria pays triple on the 12, which keeps it under 3%.',
+    note: 'Seven numbers out of eleven — which looks generous until you notice the four it misses are the four that come up most. The casino pays triple on the 12, which keeps it under 3%.',
     rows: [{ kind: 'field' }],
   },
   {
@@ -222,7 +222,7 @@ export function ReferencePanel() {
       ))}
 
       <p className="chart__foot">
-        Every figure is the house's expected win per dollar of that bet's own stake, so the whole card is comparable. Buy figures count the commission as part of the bet. Lay figures assume the 5% comes out of the win, with a $1 minimum; tables that take it up front instead charge 2.44%, 3.23% and 4.00%. The layout, payouts and 3-4-5x odds follow Aria: the field pays double on the 2 and triple on the 12, and there is no Big 6 or Big 8.
+        Every figure is the house's expected win per dollar of that bet's own stake, so the whole card is comparable. Buy figures count the commission as part of the bet. Lay figures assume the 5% comes out of the win, with a $1 minimum; tables that take it up front instead charge 2.44%, 3.23% and 4.00%. The layout, payouts and 3-4-5x odds are the casino's own: the field pays double on the 2 and triple on the 12, and there is no Big 6 or Big 8.
       </p>
     </div>
   )

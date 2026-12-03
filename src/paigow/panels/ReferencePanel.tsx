@@ -59,7 +59,7 @@ export function PaiGowReferencePanel() {
           {rule && <span className="reference__here">Your hand is lit</span>}
         </h3>
         <p className="reference__note">
-          Every Strip room sets the dealer’s hand by a written house way, and will set yours the same way if you ask. Aria does not publish its own; this is the common Las Vegas one. The dealer reads it top
+          Every Strip room sets the dealer’s hand by a written house way, and will set yours the same way if you ask. This is the common Las Vegas one. The dealer reads it top
           to bottom and the first rule that fits decides. The joker counts as an ace for pairs.
         </p>
         <div className="reference__rows">

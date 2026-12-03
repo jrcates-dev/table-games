@@ -1,31 +1,28 @@
-import { AnimatePresence, motion, useReducedMotion, useSpring, type MotionStyle } from 'motion/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { motion, useReducedMotion, useSpring, type MotionStyle } from 'motion/react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { play } from '../audio'
 import { ruleLines } from '../blackjack/rulesText'
 import { CardFace } from '../components/PlayingCard'
 import { ChipStack } from '../components/ChipStack'
-import { MoneyInput } from '../components/controls'
 import { CssDie } from '../components/CssDie'
-import { Money } from '../components/Money'
 import { MuteButton, Monogram } from '../components/TopBar'
-import { DEFAULT_RULE_PRESET, RULE_PRESETS, STARTING_BANKROLL } from '../engine/rules'
+import { DEFAULT_RULE_PRESET, RULE_PRESETS } from '../engine/rules'
 import { houseEdge } from '../engine/roulette/bets'
 import { TRIPS_TABLES } from '../engine/uth/rules'
 import { useCompact, usePortrait } from '../lib/compact'
 import { money, percent } from '../lib/format'
-import { gameMeta, useAppStore, type GameId } from '../store/appStore'
+import { useAppStore, type GameId } from '../store/appStore'
 import { selectBaccaratHasRun, selectCanChooseBaccaratBankroll, useBaccaratStore } from '../store/baccaratStore'
 import { selectCanChooseCrapsBankroll, selectCrapsBankrollHasRun, useCrapsStore } from '../store/crapsStore'
 import { selectBankrollHasRun, selectCanChooseBankroll, useGameStore } from '../store/gameStore'
-import { resetAllRacks, setSharedBankroll } from '../store/racks'
 import { selectCanChooseRouletteBankroll, selectRouletteHasRun, useRouletteStore } from '../store/rouletteStore'
-import { clearSessionNets } from '../store/sessionNets'
 import { useSharedBankroll } from '../store/sharedBankroll'
-import { clampStartingBankroll, MAX_STARTING_BANKROLL, MIN_STARTING_BANKROLL } from '../store/stake'
 import { selectCanChooseUthBankroll, selectUthHasRun, useUthStore } from '../store/uthStore'
-import { selectCanChoosePaiGowBankroll, selectPaiGowHasRun, usePaiGowStore } from '../store/paigowStore'
-import { BaccaratArt, PaiGowArt, RouletteArt, UthArt } from './TableArt'
+import { LobbySettings, SettingsButton } from './LobbySettings'
 import { CrestRays, MarqueeBulbs, NeonWord, SuitPips } from './Sign'
+import { chooser, rackFor } from './rack'
+import { Stake } from './Stake'
+import { BaccaratArt, RouletteArt, UthArt } from './TableArt'
 import { UpdatePill } from './UpdatePill'
 
 /**
@@ -39,9 +36,11 @@ let entered = false
  * The lobby.
  *
  * The first thing anyone sees, so it carries the whole identity: the name in
- * lights on a Vegas marquee, the casino floor behind it, and six tables to
+ * lights on a Vegas marquee, the casino floor behind it, and five tables to
  * choose between — each with its limit sign lit, its rules, and your own rack
- * before you sit down.
+ * before you sit down. It is one screen, never a scroll: the tables kept off
+ * the floor (Pai Gow Poker), the bankroll across every table, and the sound
+ * and look every table shares are in Settings, behind the gear.
  */
 export function Lobby() {
   const [entrance] = useState(() => !entered)
@@ -49,10 +48,12 @@ export function Lobby() {
     entered = true
   }, [])
   // On a phone, upright or sideways, the sign gives its height to the tables:
-  // the lobby opens on the cards, with only the mute button above them.
+  // the lobby opens on the cards, with only the gear and mute buttons above them.
   const portrait = usePortrait()
   const compact = useCompact()
   const signless = portrait || compact
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const go = useAppStore((s) => s.go)
   const lastGame = useAppStore((s) => s.lastGame)
   const bjBankroll = useGameStore((s) => s.profile.bankroll)
@@ -88,40 +89,16 @@ export function Lobby() {
   const uthChoosing = useUthStore(selectCanChooseUthBankroll)
   const uthHasRun = useUthStore(selectUthHasRun)
   const chooseUth = useUthStore((s) => s.chooseBankroll)
-  const pgBankroll = usePaiGowStore((s) => s.profile.bankroll)
-  const pgReady = usePaiGowStore((s) => s.ready)
-  const pgLimits = usePaiGowStore((s) => s.game.limits)
-  const pgFree = usePaiGowStore((s) => s.game.rules.commissionFree)
-  const pgChoosing = usePaiGowStore(selectCanChoosePaiGowBankroll)
-  const pgHasRun = usePaiGowStore(selectPaiGowHasRun)
-  const choosePg = usePaiGowStore((s) => s.chooseBankroll)
   const shared = useSharedBankroll((s) => s.shared)
   const sharedBankroll = useSharedBankroll((s) => s.bankroll)
 
   const preset = RULE_PRESETS[rulePreset] ?? RULE_PRESETS[DEFAULT_RULE_PRESET]
   const bjRules = ruleLines(preset.rules)
-  const allReady = bjReady && crapsReady && baReady && roReady && uthReady && pgReady
-  const played = [
-    bjHasRun && 'Blackjack',
-    crapsHasRun && 'Craps',
-    baHasRun && 'Baccarat',
-    roHasRun && 'Roulette',
-    uthHasRun && "Hold'em",
-    pgHasRun && 'Pai Gow',
-  ].filter((name) => name !== false)
 
   // While the bankroll is shared every card shows the one rack, and it is set
-  // from the reset under the tables rather than card by card.
-  const rack = (ready: boolean, own: number) => (ready ? (shared ? sharedBankroll : own) : null)
-  // A new figure on a card resets that table's rack, and so its count for the
-  // session; the same figure handed back is no change at all.
-  const choose = (id: GameId, can: boolean, own: number, fn: (amount: number) => void) =>
-    can && !shared
-      ? (amount: number) => {
-          if (amount !== own) clearSessionNets(id)
-          fn(amount)
-        }
-      : undefined
+  // from Settings rather than card by card.
+  const rack = (ready: boolean, own: number) => rackFor(ready, own, shared, sharedBankroll)
+  const choose = (id: GameId, can: boolean, own: number, fn: (amount: number) => void) => chooser(id, can, shared, own, fn)
 
   const sit = (id: GameId) => {
     play('chipStack', { count: 3 })
@@ -131,12 +108,13 @@ export function Lobby() {
   return (
     <main className={signless ? 'lobby lobby--signless' : 'lobby'}>
       <div className="lobby__corner">
+        <SettingsButton open={settingsOpen} onOpen={() => setSettingsOpen(true)} />
         <MuteButton />
       </div>
       <UpdatePill />
 
       {signless ? (
-        <h1 className="sr-only">Aria</h1>
+        <h1 className="sr-only">Casino Table Games</h1>
       ) : (
         <motion.header
           className="lobby__head"
@@ -150,13 +128,13 @@ export function Lobby() {
               <CrestRays />
               <Monogram size={58} />
             </div>
-            <h1 className="lobby__title" aria-label="Aria">
-              <NeonWord word="ARIA" flicker={entrance} />
+            <h1 className="lobby__title" aria-label="Casino">
+              <NeonWord word="CASINO" flicker={entrance} />
             </h1>
             <p className="lobby__subtitle">
               <span className="lobby__rule" />
               <SuitPips suits={['S', 'H']} />
-              Las Vegas Table Games
+              Table Games
               <SuitPips suits={['D', 'C']} />
               <span className="lobby__rule" />
             </p>
@@ -186,7 +164,7 @@ export function Lobby() {
           index={1}
           entrance={entrance}
           title="Craps"
-          tagline="Aria Main Pit"
+          tagline="Casino Main Pit"
           lines={['3-4-5x odds', 'Field pays double on 2, triple on 12', 'All · Tall · Small', 'Fire Bet', 'Buy the 4 & 10 for 5%']}
           bankroll={rack(crapsReady, crapsBankroll)}
           onChooseBankroll={choose('craps', crapsChoosing, crapsBankroll, chooseCraps)}
@@ -202,7 +180,7 @@ export function Lobby() {
           index={2}
           entrance={entrance}
           title="Baccarat"
-          tagline="Aria Mini-Baccarat"
+          tagline="Casino Mini-Baccarat"
           lines={['Eight-deck shoe', 'Banker pays 5% commission', 'Tie pays 8 to 1', 'Pairs 11 to 1 · Dragon Bonus', 'Bead plate & live shoe odds']}
           bankroll={rack(baReady, baBankroll)}
           onChooseBankroll={choose('baccarat', baChoosing, baBankroll, chooseBa)}
@@ -218,7 +196,7 @@ export function Lobby() {
           index={3}
           entrance={entrance}
           title="Roulette"
-          tagline={roWheel === 'double' ? 'Aria Main Floor' : 'Aria High Limit'}
+          tagline={roWheel === 'double' ? 'Casino Main Floor' : 'Casino High Limit'}
           lines={[
             roWheel === 'double' ? 'Double-zero wheel' : 'Single-zero wheel',
             roWheel === 'double' ? 'Single zero in the high-limit room' : 'Double zero on the main floor',
@@ -251,168 +229,10 @@ export function Lobby() {
           art={<UthArt />}
           limits={`${money(uthLimits.minAnte)}–${money(uthLimits.maxAnte)}`}
         />
-        <GameCard
-          id="paigow"
-          index={5}
-          entrance={entrance}
-          title="Pai Gow"
-          tagline="Aria Pai Gow Poker"
-          lines={['53 cards · joker semi-wild', 'Five cards high, two low', pgFree ? 'No commission · queen-high pushes' : 'Wins pay 5% commission', 'Fortune Bonus to 8,000 to 1', 'A house-way coach']}
-          bankroll={rack(pgReady, pgBankroll)}
-          onChooseBankroll={choose('paigow', pgChoosing, pgBankroll, choosePg)}
-          shared={shared}
-          hasRun={pgHasRun}
-          featured={lastGame === 'paigow'}
-          onSit={() => sit('paigow')}
-          art={<PaiGowArt />}
-          limits={`${money(pgLimits.minBet)}–${money(pgLimits.maxBet)}`}
-        />
       </div>
 
-      <RackReset ready={allReady} played={played} entrance={entrance} />
+      <LobbySettings open={settingsOpen} onClose={closeSettings} />
     </main>
-  )
-}
-
-const LIST = new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' })
-
-/**
- * One figure for every rack on the floor — or, with the bankroll shared, for
- * the one rack every table plays from. Each table still files its own runs, so
- * this is the choice on each card made six times at once — and it asks first,
- * because a table that has been played closes its run on the way and anything
- * left in play is swept off. The question comes up in the middle of the screen
- * over the whole floor, wherever the lobby is scrolled to.
- *
- * Under it, the choice between the two: a bankroll at each table, or one
- * carried between them.
- */
-function RackReset({ ready, played, entrance }: { ready: boolean; played: string[]; entrance: boolean }) {
-  const [amount, setAmount] = useState(STARTING_BANKROLL)
-  const [asking, setAsking] = useState(false)
-  const [done, setDone] = useState(false)
-  const shared = useSharedBankroll((s) => s.shared)
-  const lastGame = useAppStore((s) => s.lastGame)
-
-  useEffect(() => {
-    if (!asking) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAsking(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [asking])
-
-  // The racks on the cards change as it happens; the button says so for a moment.
-  useEffect(() => {
-    if (!done) return
-    const timer = setTimeout(() => setDone(false), 2400)
-    return () => clearTimeout(timer)
-  }, [done])
-
-  return (
-    <>
-      <motion.div
-        className="rack-reset-bar"
-        initial={entrance ? { opacity: 0 } : false}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 1 }}
-      >
-        <div className="rack-reset">
-          <label
-            className="rack-reset__field"
-            title={`Between ${money(MIN_STARTING_BANKROLL)} and ${money(MAX_STARTING_BANKROLL)}, for ${shared ? 'the bankroll every table shares' : 'every table at once'}`}
-          >
-            <span className="eyebrow">{shared ? 'Reset your bankroll to' : 'Reset every rack to'}</span>
-            <MoneyInput value={amount} onCommit={(next) => setAmount(clampStartingBankroll(next))} />
-          </label>
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm"
-            disabled={!ready}
-            onClick={() => {
-              play('click')
-              setDone(false)
-              setAsking(true)
-            }}
-          >
-            {done ? (shared ? 'Bankroll reset' : 'Racks reset') : shared ? 'Reset bankroll' : 'Reset racks'}
-          </button>
-        </div>
-        <label
-          className="rack-reset__share"
-          title={
-            shared
-              ? 'Every table plays from one bankroll. Turned off, each table keeps the figure it has then as its own rack.'
-              : `Carry one bankroll from table to table, starting from your ${gameMeta(lastGame ?? 'blackjack').name} rack.`
-          }
-        >
-          <input
-            type="checkbox"
-            checked={shared}
-            disabled={!ready}
-            onChange={(event) => {
-              play('click')
-              setSharedBankroll(event.target.checked)
-            }}
-          />
-          One bankroll for every table
-        </label>
-      </motion.div>
-
-      <AnimatePresence>
-        {asking && (
-          <motion.div
-            className="rack-reset__scrim"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setAsking(false)}
-          >
-            <motion.div
-              className="rack-reset__dialog"
-              role="alertdialog"
-              aria-modal="true"
-              aria-label={shared ? 'Reset your bankroll' : 'Reset every rack'}
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <span className="eyebrow">{shared ? 'Shared by every table' : 'Every table'}</span>
-              <p className="rack-reset__text">
-                <strong>{shared ? `Reset your bankroll to ${money(amount)}?` : `Reset every rack to ${money(amount)}?`}</strong>
-                <br />
-                {played.length > 0 &&
-                  `${LIST.format(played)} ${played.length === 1 ? 'closes its run' : 'close their runs'}, saved to your history like a buy-back. `}
-                Chips on the felt and any hand in play are cleared.
-                {shared && " This session's wins and losses start again from $0."}
-              </p>
-              <div className="rack-reset__buttons">
-                <button
-                  type="button"
-                  className="btn btn--gold"
-                  autoFocus
-                  onClick={() => {
-                    resetAllRacks(amount)
-                    play('chipStack', { count: 4 })
-                    setAsking(false)
-                    setDone(true)
-                  }}
-                >
-                  {shared ? 'Reset bankroll' : 'Reset all racks'}
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => setAsking(false)}>
-                  Cancel
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
   )
 }
 
@@ -483,7 +303,8 @@ function GameCard({
       onClick={onSit}
     >
       <motion.div className="game-card__art" style={{ '--px': px, '--py': py } as MotionStyle}>
-        {art}
+        {/* The picture as drawn, scaled whole to the card's picture box on a short screen (see responsive.css). */}
+        <div className="game-card__canvas">{art}</div>
         <div className="limit-sign" aria-label={`Table limits ${limits}`}>
           <span className="limit-sign__label">Limits</span>
           <span className="limit-sign__value">{limits}</span>
@@ -498,34 +319,7 @@ function GameCard({
           ))}
         </ul>
         <div className="game-card__foot">
-          {bankroll !== null && onChooseBankroll ? (
-            // Typing in the field must not also sit the player down.
-            <div
-              className="game-card__bankroll game-card__stake"
-              onClick={(event) => event.stopPropagation()}
-              title={
-                hasRun
-                  ? `A new amount, ${money(MIN_STARTING_BANKROLL)} – ${money(MAX_STARTING_BANKROLL)}, ends this run (saved to your history like a buy-back) and starts a fresh one.`
-                  : undefined
-              }
-            >
-              <span className="eyebrow">{hasRun ? 'Your rack' : 'Buy in for'}</span>
-              <MoneyInput value={bankroll} onCommit={onChooseBankroll} label={`${title}: ${hasRun ? 'your rack' : 'buy in for'}`} />
-              <span className="game-card__stake-hint">
-                {hasRun
-                  ? 'Change it to start a new run'
-                  : `${money(MIN_STARTING_BANKROLL)} – ${money(MAX_STARTING_BANKROLL)}`}
-              </span>
-            </div>
-          ) : bankroll === null ? (
-            // Still being read from storage: the space is held, so nothing moves when it arrives.
-            <div className="game-card__bankroll" aria-busy="true" />
-          ) : (
-            <div className="game-card__bankroll">
-              <span className="eyebrow">{shared ? 'Shared rack' : 'Your rack'}</span>
-              <Money value={bankroll} />
-            </div>
-          )}
+          <Stake title={title} bankroll={bankroll} onChooseBankroll={onChooseBankroll} shared={shared} hasRun={hasRun} />
           <button
             type="button"
             className="btn btn--gold"

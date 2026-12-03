@@ -195,8 +195,8 @@ export function UthReferencePanel() {
 
       <p className="chart__foot">
         One deck, shuffled for every hand. The game’s edge is the Wizard of Odds’ combinatorial figure, and our own count of every board, starting hand and dealer hand agrees with it; the same count prices the
-        simple rules. The Trips edges are exact, counted over all 133,784,560 seven-card hands. Aria does not publish its Trips pay
-        table — the first is the one most often posted on the Strip. Change it in Settings.
+        simple rules. The Trips edges are exact, counted over all 133,784,560 seven-card hands. Of the Trips pay
+        tables, the first is the one most often posted on the Strip. Change it in Settings.
       </p>
     </div>
   )

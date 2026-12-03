@@ -152,7 +152,7 @@ export function RouletteReferencePanel() {
       </section>
 
       <p className="chart__foot">
-        Every figure is exact: the chance of the bet’s numbers coming up, times what it pays, against the stake. Aria deals double-zero roulette on the main floor and keeps single-zero wheels in the high-limit
+        Every figure is exact: the chance of the bet’s numbers coming up, times what it pays, against the stake. The casino deals double-zero roulette on the main floor and keeps single-zero wheels in the high-limit
         room; the limits here are typical of the Strip, and each table posts its own.
       </p>
     </div>

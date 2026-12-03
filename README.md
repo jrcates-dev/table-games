@@ -1,8 +1,8 @@
-# Aria · Las Vegas Table Games
+# Casino · Table Games
 
 A play-money casino with six tables — **blackjack**, **craps**, **baccarat**,
-**roulette**, **Ultimate Texas Hold'em** and **Pai Gow Poker** — dealt by the rules Aria runs in Las
-Vegas in 2026, with the house edge shown on every bet. Everything you see and
+**roulette**, **Ultimate Texas Hold'em** and **Pai Gow Poker** — dealt by the rules a big Strip room runs in Las
+Vegas in 2026 (Aria's, game by game below), with the house edge shown on every bet. Everything you see and
 hear is generated at runtime: the cards, chips, felt, wheel and room are vector
 art, the dice are thrown by a physics engine, and every sound, from a clay chip
 landing to the ball dropping into a pocket, is synthesised. The game itself
@@ -80,8 +80,8 @@ keeps its own bankroll, so the published app, a local install and `npm run dev`
 never share one. Uninstall from the app's **⋯** menu or Windows Settings → Apps.
 
 The tables keep entirely separate statistics and histories, and separate
-bankrolls too unless you tick **One bankroll for every table** under the
-lobby's cards, which carries one rack from table to table. Walk
+bankrolls too unless you turn on **One bankroll for every table** in the
+lobby's Settings, which carries one rack from table to table. Walk
 between them from the lobby, or with the **←** in the top-left of any table; a
 table left mid-hand is exactly where you left it when you come back.
 
@@ -89,6 +89,12 @@ Every bet at every table carries its **house edge**, colour-coded the same way
 everywhere — *Fair* (none), *Good* (under 2%), *Fair-ish* (under 5%), *Costly*
 (under 10%), *Sucker* — on the rail, under the pointer and in each table's
 reference card. Settings can hide them.
+
+The lobby is one screen of five tables. The **gear** in its top-right corner
+opens Settings for the whole app: **More games** (Pai Gow Poker, kept off the
+floor so the five fit; more tables can join it there), **Bankroll** (one
+bankroll for every table, and a reset that sets every rack at once), and the
+sound and table look every table shares.
 
 Each table's card in the lobby has a bankroll field whenever no hand or roll is
 in play. Before your first hand it is **Buy in for**: type the bankroll you want
@@ -135,14 +141,14 @@ surrender, dealer peeks for a natural. The other presets in Settings:
 
 | Preset | What changes |
 |---|---|
-| Aria High Limit | Pays 3:2, stands on soft 17, resplits aces, late surrender — the best shoe in the building |
-| Aria Main Floor | As High Limit, but the dealer hits soft 17 |
-| Aria Double Deck | Two decks, 3:2, stands on soft 17, no surrender, no resplitting aces |
+| Casino High Limit | Pays 3:2, stands on soft 17, resplits aces, late surrender — the best shoe in the building |
+| Casino Main Floor | As High Limit, but the dealer hits soft 17 |
+| Casino Double Deck | Two decks, 3:2, stands on soft 17, no surrender, no resplitting aces |
 | Classic Strip / Downtown / Single Deck | The original presets, kept for comparison |
 
 The statistics panel shows what the 6:5 payout costs against the 3:2 tables.
 A saved profile keeps the table it has; only a new player starts at 6:5. A
-profile still on the old generic default moves to Aria High Limit once.
+profile still on the old generic default moves to Casino High Limit once.
 
 Details covered by tests: a 21 made from a split is not a natural; the dealer
 turns the hole card but draws nothing when every hand has busted or
@@ -432,7 +438,9 @@ the loud patterned carpet every casino floor has. The lobby looks across the
 room under a marquee: the name in neon, the house chip (a blackjack on a
 crimson chip, the app's icon too) in a gold starburst, and a frame of bulbs
 running a chaser's light show. On a phone the marquee stays off and the lobby
-opens straight on the tables, each card cut down to its two headline rules.
+opens straight on the tables: held upright, each table is a row with its
+picture, name, rack and seat; sideways, the five stand side by side. Either
+way, as on a desktop or tablet, all five fit one screen without scrolling.
 Taking a seat tilts the camera down until the
 table sits in its own pool of light on the carpet.
 

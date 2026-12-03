@@ -132,7 +132,7 @@ export function BaccaratReferencePanel() {
       </section>
 
       <p className="chart__foot">
-        Every figure is the house’s expected win per dollar of that bet’s own stake, ties included, worked out by enumerating every way a coup can be dealt from the cards in the shoe. Eight decks, Banker commission 5%, Tie 8 to 1, pairs 11 to 1 — the standard Strip mini-baccarat game. Aria does not publish its side-bet pay tables, so these are the ones most Las Vegas pits post.
+        Every figure is the house’s expected win per dollar of that bet’s own stake, ties included, worked out by enumerating every way a coup can be dealt from the cards in the shoe. Eight decks, Banker commission 5%, Tie 8 to 1, pairs 11 to 1 — the standard Strip mini-baccarat game. The side-bet pay tables are the ones most Las Vegas pits post.
       </p>
     </div>
   )

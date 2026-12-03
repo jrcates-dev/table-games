@@ -19,6 +19,8 @@
   z-index: 2;
   top: 18px;
   right: 22px;
+  display: flex;
+  gap: 8px;
 }
 
 .lobby__head {
@@ -334,194 +336,14 @@
   gap: clamp(12px, 1.2vw, 22px);
 }
 
-/* One figure for every table's rack, centred under the tables, with the choice of one bankroll or five tucked beneath. */
-.rack-reset-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-}
-
-.rack-reset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 14px;
-  max-width: 100%;
-  padding: 7px 7px 7px 18px;
-  border-radius: 999px;
-  background: rgba(7, 4, 5, 0.78);
-  border: 1px solid rgba(217, 180, 106, 0.22);
-}
-
-/* Too narrow for one line: the field and the button stack, so the pill squares off. */
-@media (max-width: 560px) {
-  .rack-reset {
-    padding: 12px 16px;
-    border-radius: 22px;
-  }
-}
-
-.rack-reset__field {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rack-reset__field .eyebrow {
-  color: var(--gold-3);
-  white-space: nowrap;
-}
-
-.rack-reset .money-input {
-  width: 140px;
-}
-
-.rack-reset .money-input input {
-  height: 34px;
-  padding-left: 24px;
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--gold-0);
-  border-color: var(--gold-line-strong);
-  background: rgba(0, 0, 0, 0.35);
-}
-
-.rack-reset .money-input input:focus {
-  border-color: var(--gold-2);
-  box-shadow: 0 0 0 3px rgba(227, 193, 112, 0.18);
-}
-
-.rack-reset .money-input span {
-  font-family: var(--font-serif);
-  font-size: 16px;
-}
-
-/* On a backing of its own: the carpet is too busy to read small type from. */
-.rack-reset__share {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 14px 6px 9px;
-  border-radius: 999px;
-  background: rgba(7, 4, 5, 0.72);
-  border: 1px solid rgba(217, 180, 106, 0.16);
-  font-size: 13px;
-  color: var(--text-2);
-  cursor: pointer;
-  user-select: none;
-}
-
-.rack-reset__share:has(input:disabled) {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* A box in the house gold rather than the browser's own. */
-.rack-reset__share input {
-  appearance: none;
-  display: grid;
-  place-content: center;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border-radius: 5px;
-  border: 1px solid var(--gold-line-strong);
-  background: rgba(0, 0, 0, 0.35);
-  cursor: inherit;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.rack-reset__share input::after {
-  content: '';
-  width: 9px;
-  height: 5px;
-  border: 2px solid #1a1306;
-  border-top: 0;
-  border-right: 0;
-  transform: translateY(-1px) rotate(-45deg) scale(0);
-  transition: transform 0.15s;
-}
-
-.rack-reset__share input:checked {
-  background: var(--gold-2);
-  border-color: var(--gold-2);
-}
-
-.rack-reset__share input:checked::after {
-  transform: translateY(-1px) rotate(-45deg) scale(1);
-}
-
-.rack-reset__share input:focus-visible {
-  box-shadow: 0 0 0 3px rgba(227, 193, 112, 0.25);
-}
-
-@media (hover: hover) {
-  .rack-reset__share:hover input:not(:disabled) {
-    border-color: var(--gold-2);
-  }
-}
-
-/* The question about every rack: over the whole floor, in the middle of the screen. */
-.rack-reset__scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(4, 3, 4, 0.62);
-}
-
-.rack-reset__dialog {
-  width: min(460px, 100%);
-  padding: 22px 24px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(28, 24, 18, 0.97), rgba(12, 11, 14, 0.97));
-  border: 1px solid var(--gold-line-strong);
-  box-shadow:
-    var(--shadow-3),
-    0 0 50px rgba(227, 193, 112, 0.15);
-  text-align: center;
-}
-
-.rack-reset__dialog .eyebrow {
-  color: var(--gold-3);
-}
-
-.rack-reset__text {
-  margin: 10px 0 18px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-2);
-}
-
-.rack-reset__text strong {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  color: var(--gold-0);
-}
-
-.rack-reset__buttons {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
 /* ---- Game card ------------------------------------------------------------- */
 
 .game-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Six tables abreast on a wide desktop screen. */
-  width: clamp(250px, calc((100vw - 160px) / 6), 340px);
+  /* Five tables abreast on a desktop screen. */
+  width: clamp(250px, calc((100vw - 136px) / 5), 340px);
   border-radius: 28px;
   cursor: pointer;
   background: linear-gradient(180deg, #1c1013 0%, #0e090b 100%);
@@ -728,6 +550,23 @@
   position: relative;
   height: 196px;
   overflow: hidden;
+}
+
+/*
+ * The picture, drawn at the size it was designed for and scaled whole into the
+ * card: --art-scale, set where a short screen gives the picture less height
+ * (responsive.css), shrinks everything on the felt together instead of
+ * cropping it. A container, so the cards laid out in cqw scale with the rest.
+ */
+.game-card__canvas {
+  --s: var(--art-scale, 1);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--s));
+  height: calc(100% / var(--s));
+  transform: scale(var(--s));
+  transform-origin: 0 0;
   container-type: inline-size;
 }
 
@@ -1183,6 +1022,7 @@
 
 .limit-sign__value {
   position: relative;
+  white-space: nowrap;
   font-family: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
   font-weight: 700;
   font-size: 16px;
@@ -1290,4 +1130,219 @@
   .update-pill__line {
     display: none;
   }
+}
+
+/* ---- Settings, behind the lobby's gear ---------------------------------------
+   The same glass and gold as a table's drawers, standing the full height of the
+   window at its right, over a dimmed lobby. A phone gets the whole screen. */
+
+.lobby-settings__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 3, 4, 0.55);
+}
+
+.lobby-settings {
+  position: absolute;
+  top: calc(14px + var(--safe-t));
+  right: calc(14px + var(--safe-r));
+  bottom: calc(14px + var(--safe-b));
+  width: min(460px, calc(100vw - 28px));
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(30, 20, 20, 0.98), rgba(12, 8, 9, 0.99));
+  border: 1px solid rgba(217, 180, 106, 0.26);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+  overflow: hidden;
+}
+
+.lobby-settings__body {
+  overscroll-behavior: contain;
+}
+
+.lobby-settings__reset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-settings__reset .money-input {
+  flex: 1;
+  max-width: 190px;
+}
+
+.lobby-settings__reset .btn {
+  height: 40px;
+}
+
+.lobby-settings__about {
+  font-size: 12.5px;
+}
+
+.lobby-settings__confirm {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: rgba(227, 193, 112, 0.07);
+  border: 1px solid var(--gold-line);
+}
+
+.lobby-settings__confirm p {
+  line-height: 1.5;
+}
+
+.lobby-settings__confirm strong {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--gold-0);
+}
+
+@media (max-width: 560px) {
+  .lobby-settings {
+    top: var(--safe-t);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    border-radius: 0;
+    border-width: 0;
+    padding-bottom: var(--safe-b);
+  }
+}
+
+/* ---- More games: a table off the floor, as a row in Settings ---------------- */
+
+.more-games {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-game {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1c1013 0%, #0e090b 100%);
+  border: 1px solid rgba(217, 180, 106, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.1);
+}
+
+.more-game.is-featured {
+  border-color: rgba(245, 223, 160, 0.6);
+}
+
+.more-game__top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+/* The lobby picture is drawn at 300 × 200 and shown at two fifths of that. */
+.more-game__art {
+  --scale: 0.44;
+  position: relative;
+  flex: none;
+  width: calc(300px * var(--scale));
+  height: calc(200px * var(--scale));
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(217, 180, 106, 0.22);
+}
+
+.more-game__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 200px;
+  container-type: inline-size;
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+}
+
+.more-game__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.more-game__tagline {
+  color: var(--gold-3);
+}
+
+.more-game__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.07em;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.more-game__rules {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+
+.more-game__limits {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.more-game__limits .num {
+  margin-left: 4px;
+  letter-spacing: 0.02em;
+  color: #ff6a52;
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+}
+
+.more-game__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-edge);
+}
+
+.more-game__foot .game-card__bankroll {
+  min-height: 0;
+}
+
+.more-game__foot .game-card__stake {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+}
+
+.more-game__foot .game-card__stake-hint {
+  display: none;
+}
+
+.more-game__foot .btn {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 11.5px;
+}
+
+.more-game__foot .game-card__stake .money-input input {
+  height: 40px;
+  font-size: 19px;
 }

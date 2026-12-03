@@ -26,6 +26,17 @@ export const GAMES: GameMeta[] = [
   { id: 'paigow', name: 'Pai Gow Poker' },
 ]
 
+/** The tables on the lobby floor, a card each, in the order the cards stand. */
+export const LOBBY_GAMES = ['blackjack', 'craps', 'baccarat', 'roulette', 'uth'] as const satisfies readonly GameId[]
+
+/**
+ * Tables kept off the floor so the lobby stays one screen of five cards. Each
+ * is a row under More games in the lobby's Settings (see lobby/MoreGames.tsx),
+ * and a table added here needs its row there before the app will build.
+ */
+export const MORE_GAMES = ['paigow'] as const satisfies readonly GameId[]
+export type MoreGameId = (typeof MORE_GAMES)[number]
+
 const KEY = 'cta:game:v1'
 
 function storedGame(): GameId | null {
