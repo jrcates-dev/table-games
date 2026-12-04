@@ -308,7 +308,8 @@ export const useUthStore = create<UthStore>((set, get) => {
         if (saved && uthAtRisk(saved.game) > 0) {
           // The app closed with chips down: the hand comes back as it was, cards,
           // board and every circle, and the rack is what it held beside them.
-          const { game } = saved
+          // The limits are the table's current ones, not whatever were saved.
+          const game = { ...saved.game, limits: UTH_LIMITS }
           set({
             profile: { ...profile, bankroll: game.bankroll },
             ready: true,

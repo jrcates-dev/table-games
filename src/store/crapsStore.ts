@@ -137,8 +137,8 @@ function contractReason(kind: BetKind): string {
   return 'That bet cannot come down — undo if you just placed it'
 }
 
-/** A roll worth this many table minimums gets the coin shower. */
-export const BIG_WIN_MINIMUMS = 25
+/** A roll that wins at least this much gets the coin shower. */
+export const BIG_WIN_AT = 250
 
 export const useCrapsStore = create<CrapsStore>((set, get) => {
   const persist = () => {
@@ -257,8 +257,9 @@ export const useCrapsStore = create<CrapsStore>((set, get) => {
         const saved = felt.load(profile.runStartedAt)
         if (saved && feltInPlay(saved.game)) {
           // The app closed with chips down: the felt comes back as it was, point,
-          // puck and every bet, and the rack is what it held beside them.
-          const { game } = saved
+          // puck and every bet, and the rack is what it held beside them. The
+          // limits are the table's current ones, not whatever were saved.
+          const game = { ...saved.game, limits: limitsFor(CRAPS_TABLE) }
           set({ profile: { ...profile, bankroll: game.bankroll }, ready: true, game, undoStack: [] })
           if (game.phase === 'rolling') {
             // The dice had landed as far as the engine was concerned; settle the roll.
@@ -299,12 +300,9 @@ export const useCrapsStore = create<CrapsStore>((set, get) => {
       const check = craps.canPlace(game, kind, number)
       if (!check.ok) return refuse(check.reason)
 
-      // A brand new bet arrives at least at its minimum, so a single click on
-      // the six puts $12 up rather than a $5 chip the dealer would refuse.
-      const existing = game.bets[craps.betId(kind, number)]
-      const wanted = existing ? chip : Math.max(chip, craps.minFor(game, kind, number))
-
-      const next = craps.placeBet(game, kind, wanted, number)
+      // One click, one chip: exactly the chip in hand goes down, whatever the
+      // spot. There is no minimum to bump it up to.
+      const next = craps.placeBet(game, kind, chip, number)
       if (next === game) return refuse('Not enough in the rack')
       remember()
       play('chip')

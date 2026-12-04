@@ -3,7 +3,7 @@ import * as c from './craps'
 import { CRAPS_TABLE, limitsFor } from './rules'
 import type { BetKind, CrapsState, DieFace } from './types'
 
-const LIMITS = limitsFor(CRAPS_TABLE) // $10 min, 3-4-5x odds
+const LIMITS = limitsFor(CRAPS_TABLE) // no minimum, 3-4-5x odds
 
 function game(bankroll = 100_000): CrapsState {
   return c.createGame(bankroll, 1, LIMITS)
@@ -528,12 +528,28 @@ describe('place, buy and lay', () => {
     expect(s.bets['place-6'].amount).toBe(12)
   })
 
-  it('snaps the six to a stake the dealer can pay', () => {
-    // 7:6 on $5 pays $5 — the seventh dollar simply evaporates, so a dealer
-    // will not take it. $17 becomes $12, and the odd $5 stays in the rack.
-    const s = bet(withPoint(bet(game(), 'passLine', 10), 8), 'place', 17, 6)
-    expect(s.bets['place-6'].amount).toBe(12)
-    expect(s.bankroll).toBe(99_990 - 12)
+  it('takes any stake on the six, and pays it rounded down to the dollar', () => {
+    // No snapping: $5 on the six is a $5 bet, and 7:6 on $5 pays $5 — the
+    // fraction of a dollar is rounded away, as a casino rounds it.
+    let s = bet(withPoint(bet(game(), 'passLine', 10), 8), 'place', 5, 6)
+    expect(s.bets['place-6'].amount).toBe(5)
+    expect(s.bankroll).toBe(99_990 - 5)
+    s = throwDice(s, 4, 2)
+    expect(resolution(s, 'place-6')!.net).toBe(5)
+
+    // $17 stays $17, and wins $19 rather than $19.83.
+    s = throwDice(bet(withPoint(bet(game(), 'passLine', 10), 8), 'place', 17, 6), 4, 2)
+    expect(s.bets['place-6'].amount).toBe(17)
+    expect(resolution(s, 'place-6')!.net).toBe(19)
+  })
+
+  it('pays odd odds stakes rounded down to the dollar', () => {
+    // $7 behind a point of six at 6:5 is $8.40, paid as $8; $3 on the five at
+    // 3:2 is $4.50, paid as $4.
+    const six = throwDice(bet(withPoint(bet(game(), 'passLine', 10), 6), 'passOdds', 7), 4, 2)
+    expect(resolution(six, 'passOdds')!.net).toBe(8)
+    const five = throwDice(bet(withPoint(bet(game(), 'passLine', 10), 5), 'passOdds', 3), 3, 2)
+    expect(resolution(five, 'passOdds')!.net).toBe(4)
   })
 
   it('pays the four at 9:5 and the nine at 7:5', () => {
@@ -580,6 +596,19 @@ describe('place, buy and lay', () => {
       expect(resolution(s, 'buy-4')!.net).toBe(39)
       expect(s.bets['buy-4'].amount).toBe(20)
     }
+  })
+
+  it('charges at least $1 to buy, however small the stake', () => {
+    let s = bet(withPoint(bet(game(), 'passLine', 10), 8), 'buy', 5, 4)
+    expect(s.bets['buy-4'].amount).toBe(5)
+    expect(s.bankroll).toBe(99_990 - 5 - 1)
+    // A second $5 makes $10, still a $1 commission, so nothing more is due.
+    s = bet(s, 'buy', 5, 4)
+    expect(s.bets['buy-4'].amount).toBe(10)
+    expect(s.bankroll).toBe(99_990 - 10 - 1)
+    s = throwDice(s, 3, 1)
+    // $20 at 2:1, less the $1 to keep it working.
+    expect(resolution(s, 'buy-4')!.net).toBe(19)
   })
 
   it('charges at least $1 to lay, however small the win', () => {
@@ -681,6 +710,22 @@ describe('centre props', () => {
     expect(prop('horn', 4, 4, 3)).toBe(-4)
   })
 
+  it('pays a horn or world that does not split evenly, rounded down to the dollar', () => {
+    // $5 horn: a 12 is 27 quarters of $1.25, so $33.75, paid as $33.
+    expect(prop('horn', 5, 6, 6)).toBe(33)
+    expect(prop('horn', 5, 5, 6)).toBe(15)
+    expect(prop('horn', 5, 4, 3)).toBe(-5)
+    // $7 world: a 2 is 26 fifths of $1.40, so $36.40, paid as $36.
+    expect(prop('world', 7, 1, 1)).toBe(36)
+    expect(prop('world', 7, 3, 4)).toBe(0)
+  })
+
+  it('takes a single dollar on any prop', () => {
+    expect(prop('ce', 1, 1, 1)).toBe(3)
+    expect(prop('ce', 1, 5, 6)).toBe(7)
+    expect(prop('horn', 1, 1, 1)).toBe(6)
+  })
+
   it('pushes the world on a seven', () => {
     // The fifth riding on the 7 wins exactly what the other four lose.
     expect(prop('world', 5, 3, 4)).toBe(0)
@@ -779,10 +824,11 @@ describe('taking the dice', () => {
     expect(c.canRoll(bet(game(), 'passLine', 10)).ok).toBe(true)
   })
 
-  it('refuses while a bet is under the table minimum', () => {
-    const s = bet(bet(game(), 'passLine', 10), 'field', 5)
-    expect(c.canRoll(s).ok).toBe(false)
-    expect(c.canRoll(s).reason).toContain('Field')
+  it('throws with any stake down: there is no table minimum', () => {
+    const s = bet(bet(game(), 'passLine', 5), 'field', 1)
+    expect(s.bets.passLine.amount).toBe(5)
+    expect(s.bets.field.amount).toBe(1)
+    expect(c.canRoll(s).ok).toBe(true)
   })
 })
 

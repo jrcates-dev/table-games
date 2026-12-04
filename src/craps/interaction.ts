@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { increment } from '../engine/craps/bets'
 import * as craps from '../engine/craps/craps'
 import type { Bet, BetKind, CrapsState } from '../engine/craps/types'
 import { money } from '../lib/format'
@@ -46,6 +47,10 @@ export function betsOn(spot: Spot, game: CrapsState): Bet[] {
 /**
  * What this spot will take, in one line.
  *
+ * There is no minimum: a click puts down exactly the chip in hand. Where an
+ * odd stake would see its payout rounded down to the dollar, the line says
+ * which stakes are paid in full instead.
+ *
  * Only odds quote a maximum: everywhere else the ceiling is the posted table
  * maximum, which tells a player nothing they need. Odds are the exception
  * because their ceiling is derived — from the point and from the bet
@@ -59,10 +64,11 @@ export function stakeHint(game: CrapsState, kind: BetKind, number: number | unde
     if (!odds) return `${money(existing.amount)} up · click adds · right-click takes down`
     return room > 0 ? `${money(existing.amount)} up · ${money(room)} more allowed` : `${money(existing.amount)} up · that is full odds`
   }
-  const min = craps.minFor(game, kind, number)
-  if (!odds) return `Minimum ${money(min)}`
+  const step = increment(kind, odds ? (craps.oddsPointFor(game, kind, number) ?? undefined) : number)
+  const stakes = step > 1 ? `Multiples of ${money(step)} pay in full` : 'Any amount'
+  if (!odds) return stakes
   const cap = craps.capFor(game, kind, number)
-  return room < cap ? `Min ${money(min)} · Max ${money(cap)} — rack covers ${money(room)}` : `Min ${money(min)} · Max ${money(cap)}`
+  return room < cap ? `${stakes} · Max ${money(cap)} — rack covers ${money(room)}` : `${stakes} · Max ${money(cap)}`
 }
 
 /** Hover state, outside React's render path so moving the pointer re-renders only the card. */

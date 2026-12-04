@@ -62,10 +62,6 @@ export function isSideBet(kind: BaccaratBetKind): boolean {
   return BACCARAT_BETS[kind].side || kind === 'tie'
 }
 
-export function minFor(state: BaccaratState, kind: BaccaratBetKind): number {
-  return isSideBet(kind) ? state.limits.minSide : state.limits.minBet
-}
-
 export function maxFor(state: BaccaratState, kind: BaccaratBetKind): number {
   return isSideBet(kind) ? state.limits.maxSide : state.limits.maxBet
 }
@@ -85,15 +81,14 @@ export function canPlace(state: BaccaratState, kind: BaccaratBetKind): Check {
 }
 
 /**
- * Add chips to a bet. A new bet arrives at no less than its minimum, and no
+ * Add chips to a bet: exactly the amount given, with no minimum to meet. No
  * bet grows past the table maximum or the rack.
  */
 export function placeBet(state: BaccaratState, kind: BaccaratBetKind, amount: number): BaccaratState {
   if (!canPlace(state, kind).ok || amount <= 0) return state
   const on = state.bets[kind] ?? 0
-  const wanted = on === 0 ? Math.max(amount, minFor(state, kind)) : amount
-  const add = Math.min(wanted, maxFor(state, kind) - on, Math.floor(state.bankroll))
-  if (add <= 0 || (on === 0 && add < minFor(state, kind))) return state
+  const add = Math.min(amount, maxFor(state, kind) - on, Math.floor(state.bankroll))
+  if (add <= 0) return state
   return { ...state, bets: { ...state.bets, [kind]: on + add }, bankroll: cents(state.bankroll - add) }
 }
 
@@ -124,10 +119,6 @@ export function canDeal(state: BaccaratState): Check {
   if (state.phase !== 'betting') return { ok: false, reason: 'The coup is already out' }
   const kinds = BACCARAT_ORDER.filter((k) => (state.bets[k] ?? 0) > 0)
   if (kinds.length === 0) return { ok: false, reason: 'Put a bet on Player, Banker or Tie' }
-  for (const kind of kinds) {
-    const min = minFor(state, kind)
-    if ((state.bets[kind] ?? 0) < min) return { ok: false, reason: `${BACCARAT_BETS[kind].title} needs at least $${min}` }
-  }
   return { ok: true }
 }
 

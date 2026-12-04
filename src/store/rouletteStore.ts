@@ -190,7 +190,9 @@ export const useRouletteStore = create<RouletteStore>((set, get) => {
       initialising ??= (async () => {
         const profile = storage.load() ?? freshProfile(ROULETTE_STARTING_BANKROLL)
         const chip = profile.settings.wheel === 'single' ? 25 : 5
-        const saved = felt.load(profile.runStartedAt)?.game
+        const stored = felt.load(profile.runStartedAt)?.game
+        // The wheel's current limits, not whatever were saved with the layout.
+        const saved = stored && { ...stored, limits: ROULETTE_LIMITS[stored.wheel] }
         if (saved && (saved.phase === 'spinning' || rouletteAtRisk(saved) > 0)) {
           // The app closed with chips down: they come back on the layout, and a
           // ball already spinning comes to rest in the pocket it was bound for.
@@ -217,10 +219,7 @@ export const useRouletteStore = create<RouletteStore>((set, get) => {
       const check = rl.canPlace(game.phase === 'settled' ? rl.clearForNextSpin(game) : game, id)
       if (!check.ok) return refuse(check.reason)
       const next = rl.placeBet(game, id, chip)
-      if (next === game) {
-        const def = betById(game.wheel, id)
-        return refuse(def && game.bankroll < game.limits.tableMin ? 'Not enough in the rack' : `Outside bets start at the $${game.limits.tableMin} minimum`)
-      }
+      if (next === game) return refuse('Not enough in the rack')
       play('chip')
       set({ notice: null, lastNet: null })
       sync(next)
@@ -307,7 +306,7 @@ export const useRouletteStore = create<RouletteStore>((set, get) => {
         profile: withSettings(profile, { wheel }),
         chip: wheel === 'single' ? 25 : 5,
         lastNet: null,
-        notice: `${WHEEL_NAME[wheel]} wheel — $${ROULETTE_LIMITS[wheel].tableMin} minimum`,
+        notice: `${WHEEL_NAME[wheel]} wheel — up to $${ROULETTE_LIMITS[wheel].maxStraight.toLocaleString('en-US')} a number`,
       })
       sync(next)
       persist()

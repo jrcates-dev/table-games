@@ -30,7 +30,7 @@ export function tipFor(game: PaiGowState, kind: PaiGowSpotKind, showEdges: boole
       loses: 'Anything less',
       edge: showEdges ? FORTUNE_EDGE : undefined,
       edgeNote: showEdges ? 'counted over all 154 million hands' : undefined,
-      hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `${money(game.limits.minFortune)} – ${money(game.limits.maxFortune)} · optional`,
+      hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `Optional · any chip up to ${money(game.limits.maxFortune)}`,
       reason,
     }
   }
@@ -41,7 +41,7 @@ export function tipFor(game: PaiGowState, kind: PaiGowSpotKind, showEdges: boole
     loses: 'Both lose, copies included — or a foul. One each is a push.',
     edge: showEdges ? mainEdge(game.rules) : undefined,
     edgeNote: showEdges ? 'set the house way' : undefined,
-    hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `${money(game.limits.minBet)} – ${money(game.limits.maxBet)}`,
+    hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `Any chip · up to ${money(game.limits.maxBet)}`,
     reason,
   }
 }

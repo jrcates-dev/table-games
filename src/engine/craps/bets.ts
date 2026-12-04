@@ -18,8 +18,9 @@ export interface PayRatio {
 
 export function pay(amount: number, ratio: PayRatio): number {
   // Casinos break payouts down to the dollar and never round in the player's
-  // favour. Increments are enforced on placement, so this is rarely load-bearing
-  // — but a $7 odds bet on the six really does pay $8, not $8.40.
+  // favour. Any stake is accepted, so this is what makes an odd one pay
+  // correctly: a $7 odds bet on the six pays $8, not $8.40, and a $5 place
+  // bet on the six pays $5, not $5.83.
   return Math.floor((amount * ratio.num) / ratio.den)
 }
 
@@ -106,9 +107,10 @@ export const ATS_PAYS: Record<'small' | 'tall' | 'all', PayRatio> = {
 export const VIG_RATE = 0.05
 
 export function buyVig(amount: number): number {
-  // Charged on placement and rounded down, which is why buying in $20 units is
-  // the standard advice: $25 and $20 both cost exactly $1.
-  return Math.floor(amount * VIG_RATE)
+  // Charged on placement and rounded down — but never below the $1 a dealer
+  // always takes, which is why buying in $20 units is the standard advice:
+  // $5, $20 and $25 all cost exactly $1.
+  return Math.max(1, Math.floor(amount * VIG_RATE))
 }
 
 export function layVig(amount: number, number: PointNumber): number {
@@ -411,30 +413,29 @@ export function houseEdge(kind: BetKind, number?: number): number {
 }
 
 /**
- * The stake increment a dealer will actually accept.
+ * The stake step a bet is paid in full on.
  *
- * Placing the six in fives is the classic beginner's mistake: 7:6 on $5 pays
- * $5, so the seventh dollar simply evaporates. Snapping to the increment on
- * placement is what a dealer telling you "make it six" accomplishes.
+ * Any stake is taken — a click puts down exactly the chip in hand — but a
+ * payout that comes to a fraction of a dollar is rounded down, as a casino
+ * rounds it. Placing the six in fives is the classic case: 7:6 on $5 pays $5,
+ * so the seventh dollar simply evaporates. Stakes in multiples of this step
+ * never lose anything to the rounding, which is what the felt tells a player
+ * hovering the spot.
  */
 export function increment(kind: BetKind, number?: number): number {
   switch (kind) {
     case 'place':
       return number === 6 || number === 8 ? 6 : 5
     case 'buy':
-      return 5
-    case 'lay':
-      return number === 4 || number === 10 ? 2 : number === 5 || number === 9 ? 3 : 6
     case 'passOdds':
     case 'comeOdds':
-      // 6:5 and 3:2 both need the stake to divide evenly or the cents are lost.
+      // True odds: 6:5 and 3:2 both need the stake to divide evenly or the
+      // cents are lost.
       return number === 6 || number === 8 ? 5 : number === 5 || number === 9 ? 2 : 1
+    case 'lay':
     case 'dontPassOdds':
     case 'dontComeOdds':
       return number === 6 || number === 8 ? 6 : number === 5 || number === 9 ? 3 : 2
-    case 'ce':
-      // Split in half across any craps and the yo, so it has to halve cleanly.
-      return 2
     case 'horn':
       return 4
     case 'world':
@@ -442,12 +443,6 @@ export function increment(kind: BetKind, number?: number): number {
     default:
       return 1
   }
-}
-
-/** Snap a stake down to something the dealer can pay correctly. */
-export function snap(amount: number, kind: BetKind, number?: number): number {
-  const step = increment(kind, number)
-  return Math.floor(amount / step) * step
 }
 
 /**

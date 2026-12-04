@@ -207,14 +207,20 @@ eight", "seven out, line away".
 6/8; **All · Tall · Small** and the **Fire Bet** in the layout. Every legal bet is
 on the felt: line and come bets with odds (the don't side may lay up to 6x the
 line on any point), place / buy (5% up front, and again from each win that
-stays up) / lay (5% of the win, $1 minimum), field, hardways, and the one-roll
-centre bets.
+stays up, $1 minimum) / lay (5% of the win, $1 minimum), field, hardways, and
+the one-roll centre bets.
+
+**No table minimums, at any table.** One click on the felt puts down exactly the
+chip in hand, on every spot of every game: a $5 chip on the pass line is a $5
+bet, not $10, and a $5 chip on the place 6 is a $5 bet, not $12. Limits only cap
+the top.
 
 Details covered by tests: place, buy, hardway and come-odds bets are off on a
 come-out; a come-out seven leaves the place, buy and hardway bets up and returns
 come odds with their come bet; a come bet travelling to the 6 on a
-6 is not also paid by that roll; the twelve is barred for the don'ts; stakes
-snap to what the dealer can pay; the pass line is a contract once a point is up.
+6 is not also paid by that roll; the twelve is barred for the don'ts; any stake
+is taken and an odd one is paid rounded down to the dollar ($5 on the six wins
+$5, a $5 horn on the 12 wins $33); the pass line is a contract once a point is up.
 
 ### Learning aids
 
@@ -251,8 +257,8 @@ Eight decks, cut card sixteen from the back. **Banker pays 19 to 20** (5%
 commission, paid to the cent), Player even money, **Tie 8 to 1**; **Player Pair
 and Banker Pair 11 to 1**; the **Dragon Bonus** on either side pays by margin of
 victory — 30 to 1 on nine points down to even money on four, even money on a
-winning natural, a push on a natural tie. Limits $25–$10,000, side bets
-$5–$500.
+winning natural, a push on a natural tie. Bets up to $10,000, side bets up to
+$500, with no minimum on either.
 
 | Bet | House edge |
 |---|---|
@@ -305,11 +311,11 @@ and gives its payout, chance and edge.
 
 ### Rules — Aria, 2026
 
-Aria's main floor deals **double-zero** roulette: $15 minimum, $500 straight
+Aria's main floor deals **double-zero** roulette: no minimum, $500 straight
 up, $10,000 on the outside. Every bet costs **5.26%** except the five-number
 **Top Line** (0-00-1-2-3), which pays 6 to 1 and costs **7.89%** — the rail
 flags it. Settings switches to the **single-zero** wheel of the high-limit room
-($100 minimum), where every bet, including the first four, costs **2.70%**.
+(no minimum here either), where every bet, including the first four, costs **2.70%**.
 
 ### Learning aids
 
@@ -346,7 +352,7 @@ five of seven. The dealer **opens with a pair or better**; if not, the Ante
 pushes. The Blind pays only when you win with a straight or better (royal 500 to
 1, straight flush 50, quads 10, full house 3, flush 3 to 2, straight 1) and
 pushes on any lesser win. Trips is paid on your hand alone — even one you fold.
-Ante $15–$1,000, Trips $5–$100.
+Ante up to $1,000, Trips up to $100, with no minimum on either.
 
 The main game costs **2.19% of the Ante** played perfectly, which is **0.53%** of
 everything put in action. Aria does not publish its Trips pay table, so the
@@ -399,7 +405,7 @@ flush or straight flush; **five aces** beat a royal flush. A-2-3-4-5 is the
 lowest straight, or, in Settings, the second-highest. Win both hands and the bet
 pays even money **less 5% commission**; win one and it pushes; lose both and it
 loses. **Copies go to the dealer.** Settings also offers a commission-free table,
-where a win over a dealer's queen-high pai gow pushes. Bet $25–$2,000.
+where a win over a dealer's queen-high pai gow pushes. Bet up to $2,000, with no minimum.
 
 Set the house way, the bet costs **2.70%** (**2.80%** commission-free) and four
 hands in ten push — measured over 40 million hands dealt by this engine. The

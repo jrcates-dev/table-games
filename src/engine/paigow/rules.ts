@@ -14,7 +14,12 @@ export interface PaiGowLimits {
   maxFortune: number
 }
 
-export const PAIGOW_LIMITS: PaiGowLimits = { minBet: 25, maxBet: 2_000, minFortune: 5, maxFortune: 100 }
+/**
+ * No bet has a minimum: a click puts down exactly the chip in hand. The two
+ * minimums are the smallest chip in the rack, kept for the limit sign and for
+ * telling an empty rack from one that can still bet.
+ */
+export const PAIGOW_LIMITS: PaiGowLimits = { minBet: 5, maxBet: 2_000, minFortune: 5, maxFortune: 100 }
 
 export const PAIGOW_STARTING_BANKROLL = 1_000
 

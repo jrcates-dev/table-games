@@ -1,14 +1,14 @@
 import { tableDenominations } from '../components/chips'
 import type { TipContent } from '../components/tip'
-import { betById, betTitle, houseEdge, isInside, payFor, payText, winProbability, type BetDef } from '../engine/roulette/bets'
+import { betById, betTitle, houseEdge, payFor, payText, winProbability, type BetDef } from '../engine/roulette/bets'
 import * as rl from '../engine/roulette/roulette'
 import type { RouletteState } from '../engine/roulette/types'
 import { DOUBLE_ZERO, pocketColor, pocketCount, pocketLabel, type WheelType } from '../engine/roulette/wheel'
 import { money, percent } from '../lib/format'
 
 /** The rack runs from dollar chips on the main floor; the salon starts at reds. */
-export function rouletteDenominations(game: Pick<RouletteState, 'limits'>) {
-  return tableDenominations(game.limits.tableMin >= 100 ? 5 : 1, game.limits.maxOutside)
+export function rouletteDenominations(game: Pick<RouletteState, 'wheel' | 'limits'>) {
+  return tableDenominations(game.wheel === 'single' ? 5 : 1, game.limits.maxOutside)
 }
 
 /** The bet a hovered target stands for: a spot on the layout, or its row on the rail. */
@@ -44,7 +44,6 @@ export function tipFor(game: RouletteState, id: string, showEdges: boolean): Tip
   const on = game.phase === 'betting' ? (game.bets[id]?.amount ?? 0) : 0
   const max = rl.maxFor(game.limits, def)
   const others = pocketCount(game.wheel) - def.numbers.length
-  const minText = isInside(def.kind) ? `any chip · $${game.limits.tableMin} inside in total` : `${money(game.limits.tableMin)} minimum`
   return {
     title: betTitle(def),
     pays: payText(def),
@@ -52,7 +51,7 @@ export function tipFor(game: RouletteState, id: string, showEdges: boolean): Tip
     loses: `the other ${others}`,
     edge: showEdges ? houseEdge(def, game.wheel) : undefined,
     edgeNote: showEdges ? edgeNote(def, game.wheel) : undefined,
-    hint: on > 0 ? `${money(on)} down · wins ${money(on * payFor(def))} · right-click takes it back` : `${minText} · up to ${money(max)}`,
+    hint: on > 0 ? `${money(on)} down · wins ${money(on * payFor(def))} · right-click takes it back` : `Any chip · up to ${money(max)}`,
     reason: check.ok ? undefined : check.reason,
   }
 }

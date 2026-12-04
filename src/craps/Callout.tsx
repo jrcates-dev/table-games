@@ -5,7 +5,7 @@ import { burst } from '../components/celebrate'
 import type { RollLogEntry } from '../engine/craps/types'
 import { useEffectsLevel } from '../lib/effects'
 import { signedMoney } from '../lib/format'
-import { BIG_WIN_MINIMUMS, useCrapsStore } from '../store/crapsStore'
+import { BIG_WIN_AT, useCrapsStore } from '../store/crapsStore'
 import { stickmanCall, type Call } from './calls'
 
 interface Shown extends Call {
@@ -50,7 +50,7 @@ export function Callout() {
     const call = stickmanCall(game.roll, entry, game.seq)
     setShown({ ...call, key: game.seq, a: game.roll.a, b: game.roll.b, net: lastNet })
 
-    const bigWin = lastNet >= game.limits.minBet * BIG_WIN_MINIMUMS
+    const bigWin = lastNet >= BIG_WIN_AT
     const fx = window.setTimeout(() => {
       const el = ref.current
       if (!el || (call.tone !== 'big' && !bigWin)) return
@@ -62,7 +62,7 @@ export function Callout() {
       clearTimeout(fx)
       clearTimeout(hide)
     }
-  }, [game.phase, game.seq, game.roll, game.shoot, game.finishedShoot, game.limits.minBet, lastNet])
+  }, [game.phase, game.seq, game.roll, game.shoot, game.finishedShoot, lastNet])
 
   // A new throw clears the old call at once.
   useEffect(() => {

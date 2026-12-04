@@ -67,7 +67,7 @@ export function RouletteReferencePanel() {
         <h3 className="form-section__title">How a spin works</h3>
         <ol>
           <li>
-            <strong>Bet on the layout.</strong> A chip in a number, on a line between numbers, or in an outside box. Inside bets must reach the table minimum between them; each outside bet must reach it on its own.
+            <strong>Bet on the layout.</strong> A chip in a number, on a line between numbers, or in an outside box. Any chip goes, inside or out: there is no table minimum.
           </li>
           <li>
             <strong>No more bets.</strong> The dealer spins the head one way and sends the ball round the other. Once it drops, the layout is closed.
@@ -88,7 +88,7 @@ export function RouletteReferencePanel() {
             <div key={w} className={`ro-wheel-card${w === wheel ? ' is-current' : ''}`}>
               <strong>{WHEEL_NAME[w]}</strong>
               <span className="reference__note">
-                {WHEEL_ROOM[w]} · {money(ROULETTE_LIMITS[w].tableMin)} minimum · {w === 'double' ? '38 pockets' : '37 pockets'}
+                {WHEEL_ROOM[w]} · up to {money(ROULETTE_LIMITS[w].maxStraight)} a number · {w === 'double' ? '38 pockets' : '37 pockets'}
               </span>
               {showEdges && <EdgePill edge={houseEdge({ kind: 'straight', numbers: [1] }, w)} />}
             </div>

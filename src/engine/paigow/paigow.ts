@@ -53,9 +53,8 @@ export function placeWager(state: PaiGowState, amount: number): PaiGowState {
   const s = open(state)
   if (s.phase !== 'betting' || amount <= 0) return state
   const on = s.bets.wager
-  const wanted = on === 0 ? Math.max(amount, s.limits.minBet) : amount
-  const add = Math.min(wanted, s.limits.maxBet - on, Math.floor(s.bankroll))
-  if (add <= 0 || (on === 0 && add < s.limits.minBet)) return state
+  const add = Math.min(amount, s.limits.maxBet - on, Math.floor(s.bankroll))
+  if (add <= 0) return state
   return { ...s, bets: { ...s.bets, wager: on + add }, bankroll: cents(s.bankroll - add) }
 }
 
@@ -63,9 +62,8 @@ export function placeFortune(state: PaiGowState, amount: number): PaiGowState {
   const s = open(state)
   if (s.phase !== 'betting' || amount <= 0) return state
   const on = s.bets.fortune
-  const wanted = on === 0 ? Math.max(amount, s.limits.minFortune) : amount
-  const add = Math.min(wanted, s.limits.maxFortune - on, Math.floor(s.bankroll))
-  if (add <= 0 || (on === 0 && add < s.limits.minFortune)) return state
+  const add = Math.min(amount, s.limits.maxFortune - on, Math.floor(s.bankroll))
+  if (add <= 0) return state
   return { ...s, bets: { ...s.bets, fortune: on + add }, bankroll: cents(s.bankroll - add) }
 }
 
@@ -90,7 +88,7 @@ export function rebet(state: PaiGowState): PaiGowState {
 
 export function canDeal(state: PaiGowState): Check {
   if (state.phase !== 'betting') return { ok: false, reason: 'The hand is already out' }
-  if (state.bets.wager < state.limits.minBet) return { ok: false, reason: `The bet needs at least $${state.limits.minBet}` }
+  if (state.bets.wager <= 0) return { ok: false, reason: 'Put a bet in the circle' }
   return { ok: true }
 }
 

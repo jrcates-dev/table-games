@@ -94,13 +94,13 @@ describe('a spin', () => {
     expect(s.resolutions.every((x) => x.effect === 'lose')).toBe(true)
   })
 
-  it('lifts a first outside bet to the table minimum, and holds inside bets to it as a total', () => {
+  it('takes exactly the chip given, inside or out, and spins with any stake down', () => {
     const s = r.placeBet(game(), 'red', 5)
-    expect(s.bets.red.amount).toBe(15)
-    const inside = r.placeBet(game(), 'straight:5', 5)
-    expect(inside.bets['straight:5'].amount).toBe(5)
-    expect(r.canSpin(inside).ok).toBe(false)
-    expect(r.canSpin(r.placeBet(inside, 'split:5-8', 10)).ok).toBe(true)
+    expect(s.bets.red.amount).toBe(5)
+    expect(r.canSpin(s).ok).toBe(true)
+    const inside = r.placeBet(game(), 'straight:5', 1)
+    expect(inside.bets['straight:5'].amount).toBe(1)
+    expect(r.canSpin(inside).ok).toBe(true)
   })
 
   it('caps inside bets by what they cover', () => {
@@ -132,7 +132,7 @@ describe('a spin', () => {
     const s = r.setWheel(r.placeBet(game(), 'red', 100), 'single', ROULETTE_LIMITS.single)
     expect(s.wheel).toBe('single')
     expect(s.bankroll).toBe(100_000)
-    expect(s.limits.tableMin).toBe(100)
+    expect(s.limits).toEqual(ROULETTE_LIMITS.single)
   })
 
   it('summarises the layout against every pocket', () => {

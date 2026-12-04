@@ -34,10 +34,6 @@ export function totalOnLayout(state: RouletteState): number {
   return Object.values(state.bets).reduce((sum, b) => sum + b.amount, 0)
 }
 
-export function insideTotal(state: RouletteState): number {
-  return Object.values(state.bets).reduce((sum, b) => sum + (isInside(b.kind) ? b.amount : 0), 0)
-}
-
 /** The ceiling on one bet. Inside bets pay the same at the maximum whatever they cover. */
 export function maxFor(limits: RouletteLimits, def: BetDef): number {
   return isInside(def.kind) ? limits.maxStraight * def.numbers.length : limits.maxOutside
@@ -58,18 +54,16 @@ export function canPlace(state: RouletteState, id: string): Check {
 }
 
 /**
- * Put chips on a bet. Outside bets start at the table minimum; inside bets take
- * any chip, because the minimum there is on their total.
+ * Put chips on a bet: exactly the amount given, inside or out, with no table
+ * minimum to meet. No bet grows past its maximum or the rack.
  */
 export function placeBet(state: RouletteState, id: string, amount: number): RouletteState {
   const base = state.phase === 'settled' ? clearForNextSpin(state) : state
   if (!canPlace(base, id).ok || amount <= 0) return state
   const def = betById(base.wheel, id)!
   const on = base.bets[id]?.amount ?? 0
-  const wanted = on === 0 && !isInside(def.kind) ? Math.max(amount, base.limits.tableMin) : amount
-  const add = Math.min(wanted, maxFor(base.limits, def) - on, Math.floor(base.bankroll))
+  const add = Math.min(amount, maxFor(base.limits, def) - on, Math.floor(base.bankroll))
   if (add <= 0) return state
-  if (on === 0 && !isInside(def.kind) && add < base.limits.tableMin) return state
   return {
     ...base,
     bets: { ...base.bets, [id]: { ...def, amount: on + add } },
@@ -114,10 +108,6 @@ export function canSpin(state: RouletteState): Check {
   if (state.phase === 'spinning') return { ok: false, reason: 'The ball is already spinning' }
   const bets = Object.values(state.bets)
   if (bets.length === 0) return { ok: false, reason: 'Put some chips on the layout' }
-  const inside = insideTotal(state)
-  if (inside > 0 && inside < state.limits.tableMin) {
-    return { ok: false, reason: `Inside bets need $${state.limits.tableMin} between them — $${inside} is down` }
-  }
   return { ok: true }
 }
 
