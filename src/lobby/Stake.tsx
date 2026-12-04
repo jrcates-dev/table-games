@@ -50,9 +50,8 @@ export function Stake({
     >
       <span className="eyebrow">{hasRun ? 'Your rack' : 'Buy in for'}</span>
       <MoneyInput value={bankroll} onCommit={onChooseBankroll} label={`${title}: ${hasRun ? 'your rack' : 'buy in for'}`} />
-      <span className="game-card__stake-hint">
-        {hasRun ? 'Change it to start a new run' : `${money(MIN_STARTING_BANKROLL)} – ${money(MAX_STARTING_BANKROLL)}`}
-      </span>
+      {/* Once played, the field says no more: the pointer's note above explains a new amount. */}
+      {!hasRun && <span className="game-card__stake-hint">{`${money(MIN_STARTING_BANKROLL)} – ${money(MAX_STARTING_BANKROLL)}`}</span>}
     </div>
   )
 }
