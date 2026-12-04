@@ -180,11 +180,12 @@ describe('paying the coup', () => {
 })
 
 describe('the felt', () => {
-  it('lifts a first bet to the table minimum and stops at the maximum and the rack', () => {
+  it('takes exactly the chip given, with no minimum, and stops at the maximum and the rack', () => {
     let s = b.placeBet(game(), 'banker', 5)
-    expect(s.bets.banker).toBe(25)
+    expect(s.bets.banker).toBe(5)
     s = b.placeBet(s, 'tie', 1)
-    expect(s.bets.tie).toBe(5)
+    expect(s.bets.tie).toBe(1)
+    expect(b.canDeal(s).ok).toBe(true)
     s = b.placeBet(s, 'tie', 10_000)
     expect(s.bets.tie).toBe(BACCARAT_LIMITS.maxSide)
     const poor = b.placeBet(game(30), 'player', 100)

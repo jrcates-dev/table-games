@@ -4,10 +4,9 @@ import { play } from '../audio'
 import { EdgePill } from '../components/EdgePill'
 import { IconChevron } from '../components/icons'
 import { tipHandlers } from '../components/tip'
-import { betTitle, houseEdge, isInside, kindName, payFor, payText, type RouletteBetKind } from '../engine/roulette/bets'
+import { betTitle, houseEdge, kindName, payFor, payText, type RouletteBetKind } from '../engine/roulette/bets'
 import { edgeBand } from '../engine/edge'
 import * as rl from '../engine/roulette/roulette'
-import type { RouletteBet } from '../engine/roulette/types'
 import { pocketColor, pocketCount, pocketLabel, type WheelType } from '../engine/roulette/wheel'
 import { money, signedMoney } from '../lib/format'
 import { rouletteAtRisk, useRouletteStore } from '../store/rouletteStore'
@@ -186,7 +185,6 @@ function Summary() {
   if (game.phase === 'settled') return null
   const s = rl.layoutSummary(game)
   const n = pocketCount(game.wheel)
-  const inside = Object.values(game.bets).some((b: RouletteBet) => isInside(b.kind))
   return (
     <section className="ro-summary">
       <div className="ro-summary__row">
@@ -213,7 +211,6 @@ function Summary() {
           average per spin
         </span>
       </div>
-      {inside && rl.insideTotal(game) < game.limits.tableMin && <p className="ro-summary__warn">Inside bets need {money(game.limits.tableMin)} between them</p>}
     </section>
   )
 }

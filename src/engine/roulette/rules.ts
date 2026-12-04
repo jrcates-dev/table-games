@@ -6,10 +6,13 @@ import type { WheelType } from './wheel'
  * single-zero wheel the high-limit salon keeps for players who know the
  * difference. No en prison and no la partage on either — Las Vegas pays the
  * zero against every even-money bet.
+ *
+ * Neither wheel has a table minimum: a click puts down exactly the chip in
+ * hand, inside or out. `tableMin` is the smallest chip in that wheel's rack.
  */
 export const ROULETTE_LIMITS: Record<WheelType, RouletteLimits> = {
-  double: { tableMin: 15, maxStraight: 500, maxOutside: 10_000 },
-  single: { tableMin: 100, maxStraight: 2_500, maxOutside: 50_000 },
+  double: { tableMin: 1, maxStraight: 500, maxOutside: 10_000 },
+  single: { tableMin: 5, maxStraight: 2_500, maxOutside: 50_000 },
 }
 
 export const ROULETTE_STARTING_BANKROLL = 1_000

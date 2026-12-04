@@ -7,13 +7,11 @@ import {
   FIELD_PAYS,
   FIRE_PAYS,
   HARD_ODDS,
-  increment,
   LAY_ODDS,
   layVig,
   pay,
   PLACE_ODDS,
   SMALL_NUMBERS,
-  snap,
   spec,
   TALL_NUMBERS,
   TRUE_ODDS,
@@ -203,47 +201,6 @@ export function maxFor(state: CrapsState, kind: BetKind, number?: number): numbe
   return Math.max(0, Math.min(capFor(state, kind, number) - existing, state.bankroll))
 }
 
-/** Smallest stake the dealer will take on this spot. */
-export function minFor(state: CrapsState, kind: BetKind, number?: number): number {
-  const { limits } = state
-  const step = (amount: number) => snap(amount + (increment(kind, number) - 1), kind, number)
-
-  switch (kind) {
-    case 'passOdds':
-    case 'dontPassOdds':
-    case 'comeOdds':
-    case 'dontComeOdds':
-      return increment(kind, number)
-    case 'hard':
-    case 'any7':
-    case 'anyCraps':
-    case 'ce':
-    case 'horn':
-    case 'world':
-    case 'two':
-    case 'three':
-    case 'eleven':
-    case 'twelve':
-      return increment(kind, number)
-    case 'fire':
-    case 'small':
-    case 'tall':
-    case 'all':
-      return 1
-    case 'buy':
-      // Buying in twenties is what makes the 5% commission land on a whole
-      // dollar; below that the vig rounds against you every single time.
-      return Math.max(step(limits.minBet), 20)
-    case 'lay':
-      // Lay enough that the win clears the table minimum.
-      return number
-        ? step(Math.ceil((limits.minBet * LAY_ODDS[number as PointNumber].den) / LAY_ODDS[number as PointNumber].num))
-        : limits.minBet
-    default:
-      return step(limits.minBet)
-  }
-}
-
 /** Odds ride behind another bet, so say plainly which one is not there. */
 function missingBaseFor(kind: BetKind, number?: number): string {
   switch (kind) {
@@ -307,9 +264,10 @@ export function canPlace(state: CrapsState, kind: BetKind, number?: number): Pla
 /**
  * Put chips down.
  *
- * The stake is snapped to an increment the dealer can actually pay, and the
- * remainder goes straight back to the rack rather than quietly evaporating —
- * a $5 chip on the six becomes $0 and a warning, not a bet that pays $5 on $5.
+ * Exactly what was asked for goes on the spot, short only of the table's
+ * ceiling and what the rack holds. There is no minimum and no snapping to a
+ * dealer's increment: a $5 chip on the six is a $5 place bet, and it is paid
+ * the way a casino pays one — 7:6 rounded down to the dollar, so $5.
  */
 export function placeBet(
   state: CrapsState,
@@ -323,10 +281,9 @@ export function placeBet(
   const id = betId(kind, number)
   const existing = state.bets[id]
   const cap = maxFor(state, kind, number)
-  const wanted = Math.min(amount, cap, state.bankroll)
-  const total = snap((existing?.amount ?? 0) + wanted, kind, number)
-  const added = total - (existing?.amount ?? 0)
+  const added = Math.min(amount, cap, state.bankroll)
   if (added <= 0) return state
+  const total = (existing?.amount ?? 0) + added
 
   // Buy bets hand over the commission at the window.
   const vig = kind === 'buy' ? buyVig(total) - (existing?.vigPaid ?? 0) : 0
@@ -491,25 +448,7 @@ export function canRoll(state: CrapsState): PlacementCheck {
   if (!state.bets.passLine && !state.bets.dontPass) {
     return { ok: false, reason: 'The shooter must have a line bet' }
   }
-  // A stake the dealer cannot pay correctly is a stake the dealer will not
-  // take. Building a bet up chip by chip is allowed; throwing with one is not.
-  const short = underMinimum(state)
-  if (short) {
-    return {
-      ok: false,
-      reason: `${spec(short.bet.kind).title}${short.bet.number ? ` ${short.bet.number}` : ''} needs at least $${short.min}`,
-    }
-  }
   return { ok: true }
-}
-
-/** The first bet on the felt that is below what the dealer will accept. */
-export function underMinimum(state: CrapsState): { bet: Bet; min: number } | null {
-  for (const bet of Object.values(state.bets)) {
-    const min = minFor(state, bet.kind, bet.number)
-    if (bet.amount < min) return { bet, min }
-  }
-  return null
 }
 
 function makeRoll(a: DieFace, b: DieFace): Roll {
@@ -638,7 +577,10 @@ export function settle(state: CrapsState): CrapsState {
 
   // --- One-roll centre bets and the field -----------------------------------
   for (const bet of Object.values(state.bets)) {
-    const unit = (n: number) => bet.amount / n
+    // A split bet wins on one of its parts. A stake that does not divide
+    // evenly is paid as a dealer pays it: worked out exactly, then rounded
+    // down to the dollar, so a $5 horn on the 12 wins $33 rather than $33.75.
+    const unit = (parts: number, times: number) => Math.floor((bet.amount * times) / parts)
 
     switch (bet.kind) {
       case 'field': {
@@ -661,13 +603,13 @@ export function settle(state: CrapsState): CrapsState {
         else lose(bet, `${total} misses both halves`)
         break
       case 'horn':
-        if (total === 2 || total === 12) payAndLeave(bet, unit(4) * 27, `${total} — 30:1 on a quarter, three quarters lost`)
-        else if (total === 3 || total === 11) payAndLeave(bet, unit(4) * 12, `${total} — 15:1 on a quarter, three quarters lost`)
+        if (total === 2 || total === 12) payAndLeave(bet, unit(4, 27), `${total} — 30:1 on a quarter, three quarters lost`)
+        else if (total === 3 || total === 11) payAndLeave(bet, unit(4, 12), `${total} — 15:1 on a quarter, three quarters lost`)
         else lose(bet, `${total} is not a horn number`)
         break
       case 'world':
-        if (total === 2 || total === 12) payAndLeave(bet, unit(5) * 26, `${total} — 30:1 on a fifth`)
-        else if (total === 3 || total === 11) payAndLeave(bet, unit(5) * 11, `${total} — 15:1 on a fifth`)
+        if (total === 2 || total === 12) payAndLeave(bet, unit(5, 26), `${total} — 30:1 on a fifth`)
+        else if (total === 3 || total === 11) payAndLeave(bet, unit(5, 11), `${total} — 15:1 on a fifth`)
         else if (total === 7) push(bet, 'push', 0, bet.amount, 'seven — the fifth on the 7 pays what the rest lose')
         else lose(bet, `${total} is not a world number`)
         break

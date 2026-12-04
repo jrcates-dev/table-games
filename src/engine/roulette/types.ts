@@ -15,7 +15,7 @@ export interface RouletteResolution {
 }
 
 export interface RouletteLimits {
-  /** Inside bets together, and each outside bet, must reach this. */
+  /** The smallest chip in the rack. Not enforced: any stake goes down. */
   tableMin: number
   /** The most on a single number; other inside bets scale with what they cover. */
   maxStraight: number

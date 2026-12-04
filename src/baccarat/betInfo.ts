@@ -37,7 +37,6 @@ export function tipFor(game: BaccaratState, kind: BaccaratBetKind, live: LiveOdd
   const spec = BACCARAT_BETS[kind]
   const check = bac.canPlace(game.phase === 'settled' ? bac.nextCoup(game) : game, kind)
   const on = game.phase === 'settled' ? 0 : game.bets[kind] ?? 0
-  const min = bac.minFor(game, kind)
   const max = bac.maxFor(game, kind)
   const shoe = showEdges && live.live
   return {
@@ -49,7 +48,7 @@ export function tipFor(game: BaccaratState, kind: BaccaratBetKind, live: LiveOdd
     edgeNote: shoe ? 'standard eight-deck odds' : undefined,
     shoeEdge: shoe ? live.edges[kind] : undefined,
     shoeNote: shoe ? `This shoe · ${live.cardsLeft} cards left` : undefined,
-    hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `${money(min)} – ${money(max)}`,
+    hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `Any chip · up to ${money(max)}`,
     reason: check.ok ? undefined : check.reason,
   }
 }

@@ -59,9 +59,8 @@ export function placeAnte(state: UthState, amount: number): UthState {
   const s = open(state)
   if (s.phase !== 'betting' || amount <= 0) return state
   const { ante } = s.bets
-  const wanted = ante === 0 ? Math.max(amount, s.limits.minAnte) : amount
-  const add = Math.min(wanted, s.limits.maxAnte - ante, Math.floor(s.bankroll / 2))
-  if (add <= 0 || (ante === 0 && add < s.limits.minAnte)) return state
+  const add = Math.min(amount, s.limits.maxAnte - ante, Math.floor(s.bankroll / 2))
+  if (add <= 0) return state
   return { ...s, bets: { ...s.bets, ante: ante + add, blind: ante + add }, bankroll: cents(s.bankroll - 2 * add) }
 }
 
@@ -69,9 +68,8 @@ export function placeTrips(state: UthState, amount: number): UthState {
   const s = open(state)
   if (s.phase !== 'betting' || amount <= 0) return state
   const { trips } = s.bets
-  const wanted = trips === 0 ? Math.max(amount, s.limits.minTrips) : amount
-  const add = Math.min(wanted, s.limits.maxTrips - trips, Math.floor(s.bankroll))
-  if (add <= 0 || (trips === 0 && add < s.limits.minTrips)) return state
+  const add = Math.min(amount, s.limits.maxTrips - trips, Math.floor(s.bankroll))
+  if (add <= 0) return state
   return { ...s, bets: { ...s.bets, trips: trips + add }, bankroll: cents(s.bankroll - add) }
 }
 
@@ -98,7 +96,7 @@ export function rebet(state: UthState): UthState {
 
 export function canDeal(state: UthState): Check {
   if (state.phase !== 'betting') return { ok: false, reason: 'The hand is already out' }
-  if (state.bets.ante < state.limits.minAnte) return { ok: false, reason: `The Ante needs at least $${state.limits.minAnte}` }
+  if (state.bets.ante <= 0) return { ok: false, reason: 'Put a bet on the Ante' }
   // Never deal a hand the player could be forced to fold: the river call is
   // always one more Ante.
   if (state.bankroll < state.bets.ante) return { ok: false, reason: 'Keep one more Ante in the rack — you need it to call on the river' }

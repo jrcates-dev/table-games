@@ -13,7 +13,12 @@ export interface UthLimits {
   maxTrips: number
 }
 
-export const UTH_LIMITS: UthLimits = { minAnte: 15, maxAnte: 1_000, minTrips: 5, maxTrips: 100 }
+/**
+ * No circle has a minimum: a click puts down exactly the chip in hand. The two
+ * minimums are the smallest chip in the rack, kept for the limit sign and for
+ * telling an empty rack from one that can still play a hand.
+ */
+export const UTH_LIMITS: UthLimits = { minAnte: 5, maxAnte: 1_000, minTrips: 5, maxTrips: 100 }
 
 export const UTH_STARTING_BANKROLL = 1_000
 

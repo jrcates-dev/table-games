@@ -311,8 +311,9 @@ export const usePaiGowStore = create<PaiGowStore>((set, get) => {
         const profile = storage.load() ?? freshProfile(PAIGOW_STARTING_BANKROLL)
         const saved = felt.load(profile.runStartedAt)
         if (saved && paigowAtRisk(saved.game) > 0) {
-          // The app closed with chips down: the hand comes back as it was.
-          const { game } = saved
+          // The app closed with chips down: the hand comes back as it was, under
+          // the table's current limits rather than whatever were saved.
+          const game = { ...saved.game, limits: PAIGOW_LIMITS }
           set({ profile: { ...profile, bankroll: game.bankroll }, ready: true, game, low: saved.low ?? [], foulSeen: saved.foulSeen ?? false, dealerStage: 'down' })
           if (game.phase === 'setting') valueSets(game)
           if (game.phase === 'reveal') {

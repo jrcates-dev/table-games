@@ -15,9 +15,15 @@ export interface CrapsTable {
   maxProp: number
 }
 
-/** The main pit's limits. */
+/**
+ * The main pit's limits.
+ *
+ * There is no table minimum: a click on the felt puts down exactly the chip in
+ * hand, whatever the spot. `minBet` is the smallest chip in the rack, kept for
+ * the limit sign and for telling an empty rack from one that can still bet.
+ */
 export const CRAPS_TABLE: CrapsTable = {
-  minBet: 10,
+  minBet: 1,
   maxBet: 5_000,
   maxSideBet: 25,
   maxProp: 500,

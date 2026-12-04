@@ -18,8 +18,13 @@ export const PAIR_PAYS = 11
  */
 export const DRAGON_MARGIN_PAYS: Readonly<Record<number, number>> = { 9: 30, 8: 10, 7: 6, 6: 4, 5: 2, 4: 1 }
 
+/**
+ * No bet has a minimum: a click puts down exactly the chip in hand. The two
+ * minimums are the smallest chip in the rack, kept for the limit sign and for
+ * telling an empty rack from one that can still bet.
+ */
 export const BACCARAT_LIMITS: BaccaratLimits = {
-  minBet: 25,
+  minBet: 5,
   maxBet: 10_000,
   minSide: 5,
   maxSide: 500,

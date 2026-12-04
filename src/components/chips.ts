@@ -75,8 +75,8 @@ export function crapsDenominations(maxBet: number): Denomination[] {
 
 /**
  * The rack for the newer tables, bottom up from the smallest chip any of their
- * bets can use: dollars at roulette, where inside chips build a $15 minimum
- * between them, and reds and up wherever the smallest bet is $5.
+ * bets can use: dollars on the main roulette floor, and reds and up wherever
+ * the smallest bet is $5.
  */
 export function tableDenominations(smallestBet: number, maxBet: number, count = 6): Denomination[] {
   const floor = smallestBet >= 5 ? 5 : 1

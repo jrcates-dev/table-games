@@ -36,7 +36,7 @@ export function tipFor(game: UthState, kind: UthSpotKind, showEdges: boolean): T
         loses: 'Anything less',
         edge: showEdges ? tripsEdge(table) : undefined,
         edgeNote: showEdges ? `pay table ${table.name}` : undefined,
-        hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `${money(game.limits.minTrips)} – ${money(game.limits.maxTrips)} · optional`,
+        hint: on > 0 ? `${money(on)} down · click adds · right-click takes it back` : `Optional · any chip up to ${money(game.limits.maxTrips)}`,
         reason,
       }
     case 'ante':
@@ -48,7 +48,7 @@ export function tipFor(game: UthState, kind: UthSpotKind, showEdges: boolean): T
         loses: 'The dealer beats you, or you fold',
         edge: showEdges ? UTH_HOUSE_EDGE : undefined,
         edgeNote: showEdges ? `the whole game, played by the book · ${percent(UTH_ELEMENT_OF_RISK, 2)} of all you bet` : undefined,
-        hint: on > 0 ? `${money(on)} each on Ante and Blind · click adds to both` : `${money(game.limits.minAnte)} – ${money(game.limits.maxAnte)} · Ante and Blind go down together`,
+        hint: on > 0 ? `${money(on)} each on Ante and Blind · click adds to both` : `Any chip up to ${money(game.limits.maxAnte)} · Ante and Blind go down together`,
         reason,
       }
     case 'play':

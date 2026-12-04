@@ -24,7 +24,7 @@ export function RouletteSettingsPanel() {
       <Section title="The table">
         <Field
           label="Wheel"
-          hint={`${WHEEL_ROOM[wheel]}: ${money(limits.tableMin)} minimum, ${money(limits.maxStraight)} a number, ${money(limits.maxOutside)} outside. Changing wheels returns your chips and starts the history afresh.`}
+          hint={`${WHEEL_ROOM[wheel]}: no minimum, ${money(limits.maxStraight)} a number, ${money(limits.maxOutside)} outside. Changing wheels returns your chips and starts the history afresh.`}
         >
           <Segmented
             value={wheel}

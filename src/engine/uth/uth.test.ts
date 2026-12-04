@@ -131,8 +131,11 @@ describe('the deal', () => {
     const s = u.placeAnte(u.createGame(1_000, 1, UTH_LIMITS), 25)
     expect(s.bets).toEqual({ ante: 25, blind: 25, trips: 0, play: 0 })
     expect(s.bankroll).toBe(950)
-    // A first chip under the minimum is lifted to it.
-    expect(u.placeAnte(u.createGame(1_000, 1, UTH_LIMITS), 5).bets.ante).toBe(15)
+    // There is no minimum: one $5 chip is a $5 Ante, matched by a $5 Blind.
+    const small = u.placeAnte(u.createGame(1_000, 1, UTH_LIMITS), 5)
+    expect(small.bets).toEqual({ ante: 5, blind: 5, trips: 0, play: 0 })
+    expect(u.canDeal(small).ok).toBe(true)
+    expect(u.placeTrips(small, 1).bets.trips).toBe(1)
   })
 
   it('deals two each and a full board, all of it hidden but your cards', () => {

@@ -255,7 +255,9 @@ export const useBaccaratStore = create<BaccaratStore>((set, get) => {
     async init() {
       initialising ??= (async () => {
         const profile = storage.load() ?? freshProfile(BACCARAT_STARTING_BANKROLL)
-        const saved = felt.load(profile.runStartedAt)?.game
+        const stored = felt.load(profile.runStartedAt)?.game
+        // The table's current limits, not whatever were saved with the felt.
+        const saved = stored && { ...stored, limits: BACCARAT_LIMITS }
         if (saved && (saved.phase === 'dealt' || baccaratAtRisk(saved) > 0)) {
           // The app closed with chips down: they come back on the felt, in the
           // same shoe, and a coup already dealt is turned over and paid.
@@ -281,8 +283,8 @@ export const useBaccaratStore = create<BaccaratStore>((set, get) => {
       const game = reopen(get().game)
       const check = bac.canPlace(game, kind)
       if (!check.ok) return refuse(check.reason)
-      const on = game.bets[kind] ?? 0
-      const next = bac.placeBet(game, kind, on === 0 ? Math.max(get().chip, bac.minFor(game, kind)) : get().chip)
+      // One click, one chip: exactly the chip in hand, with no minimum to meet.
+      const next = bac.placeBet(game, kind, get().chip)
       if (next === game) return refuse('Not enough in the rack')
       play('chip')
       set({ notice: keepShoeNotice(get().notice), lastNet: null, step: 0 })

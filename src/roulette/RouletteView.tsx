@@ -155,7 +155,8 @@ function RouletteBanner() {
   const lastNet = useRouletteStore((s) => s.lastNet)
   let headline: Headline | null = null
   if (game.phase === 'settled' && game.result !== null && lastNet !== null) {
-    const big = lastNet >= Math.max(game.limits.tableMin * 20, 500)
+    // The salon plays bigger, so it takes a bigger win to count as one.
+    const big = lastNet >= (game.wheel === 'single' ? 2_000 : 500)
     headline = {
       key: game.seq,
       title: `${pocketLabel(game.result)} ${pocketColor(game.result)}`,

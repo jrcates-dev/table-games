@@ -376,13 +376,15 @@ describe('a hand at the table', () => {
 })
 
 describe('the betting', () => {
-  it('takes a bet within the limits and gives it back', () => {
+  it('takes exactly the chip given, with no minimum, and gives it back', () => {
     let s = pg.createGame(1_000, 1, PAIGOW_LIMITS)
     s = pg.placeWager(s, 5)
-    expect(s.bets.wager).toBe(PAIGOW_LIMITS.minBet)
+    expect(s.bets.wager).toBe(5)
     s = pg.placeFortune(s, 1)
-    expect(s.bets.fortune).toBe(PAIGOW_LIMITS.minFortune)
-    expect(s.bankroll).toBe(1_000 - 30)
+    expect(s.bets.fortune).toBe(1)
+    expect(s.bankroll).toBe(1_000 - 6)
+    expect(pg.canDeal(s).ok).toBe(true)
+    expect(pg.placeWager(pg.createGame(100_000, 1, PAIGOW_LIMITS), 10_000).bets.wager).toBe(PAIGOW_LIMITS.maxBet)
     s = pg.clearBets(s)
     expect(s.bankroll).toBe(1_000)
     expect(pg.canDeal(s).ok).toBe(false)
